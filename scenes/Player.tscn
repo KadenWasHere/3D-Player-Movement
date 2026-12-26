@@ -1,7 +1,12 @@
 [gd_scene format=3 uid="uid://dygddi6vpgacj"]
 
-[ext_resource type="Script" uid="uid://c0mcp0phhlyx0" path="res://scenes/player.gd" id="1_p0vlq"]
+[ext_resource type="Script" uid="uid://c0mcp0phhlyx0" path="res://Scripts/player_movement.gd" id="1_p0vlq"]
 [ext_resource type="PackedScene" uid="uid://be7ywffslh5f2" path="res://scenes/CameraRig.tscn" id="2_v6fml"]
+[ext_resource type="Script" uid="uid://clos2moitl6ey" path="res://Scripts/States/state_machine.gd" id="3_3li8b"]
+[ext_resource type="Script" uid="uid://c3vy6tu15krx6" path="res://Scripts/States/idle.gd" id="4_mdl7e"]
+[ext_resource type="Script" uid="uid://dwnh5iatpncw1" path="res://Scripts/States/ground_move.gd" id="4_qu4a1"]
+[ext_resource type="Script" uid="uid://daa8ymft77kfa" path="res://scenes/air_movement.gd" id="6_70d11"]
+[ext_resource type="Script" uid="uid://yo23e2n6ijdd" path="res://scenes/jump.gd" id="7_cw2d6"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_mcws0"]
 
@@ -9,7 +14,11 @@
 
 [node name="Player" type="CharacterBody3D" unique_id=1030306642]
 script = ExtResource("1_p0vlq")
+acceleration = 1500.0
 jump_velocity = 100.0
+air_control = 2.5
+friction = 2000.0
+speed = 1.5
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=903568802]
 shape = SubResource("CapsuleShape3D_mcws0")
@@ -18,3 +27,28 @@ shape = SubResource("CapsuleShape3D_mcws0")
 mesh = SubResource("CapsuleMesh_inioi")
 
 [node name="CameraRig" parent="." unique_id=1648100818 instance=ExtResource("2_v6fml")]
+
+[node name="StateMachine" type="Node" parent="." unique_id=827944811 node_paths=PackedStringArray("init_state")]
+script = ExtResource("3_3li8b")
+init_state = NodePath("Idle")
+
+[node name="GroundMovement" type="Node" parent="StateMachine" unique_id=1028446056 node_paths=PackedStringArray("idle_state", "air_state", "jump_state")]
+script = ExtResource("4_qu4a1")
+idle_state = NodePath("../Idle")
+air_state = NodePath("../AirMovement")
+jump_state = NodePath("../Jump")
+sprint_multi = 2.0
+
+[node name="Idle" type="Node" parent="StateMachine" unique_id=1113200043 node_paths=PackedStringArray("move_state", "air_state", "jump_state")]
+script = ExtResource("4_mdl7e")
+move_state = NodePath("../GroundMovement")
+air_state = NodePath("../AirMovement")
+jump_state = NodePath("../Jump")
+
+[node name="AirMovement" type="Node" parent="StateMachine" unique_id=1703637268 node_paths=PackedStringArray("idle_state")]
+script = ExtResource("6_70d11")
+idle_state = NodePath("../Idle")
+
+[node name="Jump" type="Node" parent="StateMachine" unique_id=22534750 node_paths=PackedStringArray("air_state")]
+script = ExtResource("7_cw2d6")
+air_state = NodePath("../AirMovement")
