@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://dygddi6vpgacj"]
 
 [ext_resource type="Script" uid="uid://c0mcp0phhlyx0" path="res://Scripts/player_movement.gd" id="1_p0vlq"]
-[ext_resource type="PackedScene" uid="uid://be7ywffslh5f2" path="res://scenes/CameraRig.tscn" id="2_v6fml"]
+[ext_resource type="Script" uid="uid://bya4dr3g5h36o" path="res://scenes/camera_pivot.gd" id="2_cw2d6"]
 [ext_resource type="Script" uid="uid://clos2moitl6ey" path="res://Scripts/States/state_machine.gd" id="3_3li8b"]
 [ext_resource type="Script" uid="uid://c3vy6tu15krx6" path="res://Scripts/States/idle.gd" id="4_mdl7e"]
 [ext_resource type="Script" uid="uid://dwnh5iatpncw1" path="res://Scripts/States/ground_move.gd" id="4_qu4a1"]
@@ -12,13 +12,15 @@
 
 [sub_resource type="CapsuleMesh" id="CapsuleMesh_inioi"]
 
+[sub_resource type="SphereShape3D" id="SphereShape3D_cw2d6"]
+
 [node name="Player" type="CharacterBody3D" unique_id=1030306642]
 script = ExtResource("1_p0vlq")
-acceleration = 1500.0
+acceleration = 30.0
 jump_velocity = 100.0
 air_control = 2.5
-friction = 2000.0
-speed = 1.5
+friction = 30.0
+speed = 5.0
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=903568802]
 shape = SubResource("CapsuleShape3D_mcws0")
@@ -26,7 +28,16 @@ shape = SubResource("CapsuleShape3D_mcws0")
 [node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=622587692]
 mesh = SubResource("CapsuleMesh_inioi")
 
-[node name="CameraRig" parent="." unique_id=1648100818 instance=ExtResource("2_v6fml")]
+[node name="CameraPivot" type="Node3D" parent="." unique_id=2037903297]
+transform = Transform3D(1, 0, 0, 0, 0.9124434, 0.4092029, 0, -0.4092029, 0.9124434, 0, 0.5502369, 0)
+script = ExtResource("2_cw2d6")
+mouse_sens = 0.005
+
+[node name="SpringArm3D" type="SpringArm3D" parent="CameraPivot" unique_id=1836977446]
+shape = SubResource("SphereShape3D_cw2d6")
+spring_length = 8.0
+
+[node name="Camera3D" type="Camera3D" parent="CameraPivot/SpringArm3D" unique_id=625503255]
 
 [node name="StateMachine" type="Node" parent="." unique_id=827944811 node_paths=PackedStringArray("init_state")]
 script = ExtResource("3_3li8b")

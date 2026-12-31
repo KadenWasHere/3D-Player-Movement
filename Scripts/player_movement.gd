@@ -4,7 +4,7 @@ class_name MovementModule
 
 const GRAVITY: float = 9.8
 
-@onready var camera: Camera3D = $CameraRig
+@onready var _camera: Camera3D = $CameraPivot/SpringArm3D/Camera3D
 
 
 var direction: Vector3
@@ -42,4 +42,12 @@ func jump(delta: float) -> void:
 func _physics_process(delta: float) -> void:
 	# controls
 	var direction_2D: Vector2 = Input.get_vector("backward", "forward", "left", "right")
-	direction = (transform.basis * Vector3(direction_2D.y, 0, -direction_2D.x)).normalized()
+	
+	var forward := _camera.global_basis.z
+	var right := _camera.global_basis.x
+	
+	direction = direction_2D.y * right - direction_2D.x * forward 
+	direction.y = 0.0
+	direction = direction.normalized()
+	
+	
